@@ -14,7 +14,7 @@
     "functions:dev:local": "pnpm --filter @marshaldesk/web exec esbuild ../functions/local-server.ts --bundle --platform=node --format=cjs --target=node24 --outfile=../../.local-server.cjs && node --env-file=apps/web/.env.local .local-server.cjs",
     "functions:plan:dev": "neon config plan --project-id delicate-moon-40892102 --branch br-nameless-waterfall-be56qaif --env apps/web/.env.local",
     "functions:deploy:dev": "neon deploy --project-id delicate-moon-40892102 --branch br-nameless-waterfall-be56qaif --env apps/web/.env.local --no-env-pull",
-    "realtime:deploy": "pnpm --filter @marshaldesk/realtime deploy",
+    "realtime:deploy": "pnpm --filter @marshaldesk/realtime run deploy",
     "realtime:deploy:dev": "pnpm --filter @marshaldesk/realtime deploy:dev",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
