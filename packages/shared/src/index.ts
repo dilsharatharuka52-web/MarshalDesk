@@ -7,6 +7,7 @@ export * from "./schemas/workspace";
 export * from "./schemas/widget";
 export * from "./schemas/source";
 export * from "./schemas/conversation";
+export * from "./schemas/whatsapp";
 export * from "./contracts/widget";
 export * from "./contracts/inbox";
 export * from "./contracts/knowledge";

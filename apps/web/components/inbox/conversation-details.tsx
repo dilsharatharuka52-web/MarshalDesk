@@ -2,6 +2,7 @@
 
 import type { ConversationSummary } from "@marshaldesk/shared";
 import type { ReactNode } from "react";
+import { ChannelBadge } from "@/components/inbox/channel-badge";
 import { useNow } from "@/components/inbox/inbox-clock";
 import { VisitorAvatar } from "@/components/inbox/participant-avatar";
 import { RelativeTime } from "@/components/inbox/relative-time";
@@ -64,51 +65,74 @@ export function ConversationDetails({
             {visitorLabel(visitor)}
           </p>
           <p className="truncate text-xs text-muted-foreground">
-            {locationLabel(details)}
+            {visitor.channel === "whatsapp"
+              ? "WhatsApp customer"
+              : locationLabel(details)}
           </p>
         </div>
       </div>
       <Section title="Visitor">
-        <Row label="Location">{locationLabel(details)}</Row>
-        <Row label="Local time">
-          {localTime && details.timezone ? (
-            <>
-              {localTime}
-              <span className="block text-xs text-muted-foreground">
-                {details.timezone.replaceAll("_", " ")}
-              </span>
-            </>
-          ) : (
-            <Unknown />
-          )}
+        <Row label="Channel">
+          <ChannelBadge channel={visitor.channel} />
         </Row>
+        {visitor.channel === "whatsapp" ? (
+          <Row label="WhatsApp number">
+            {visitor.externalId ? (
+              <span className="font-mono">
+                +{visitor.externalId.replace(/^\+/, "")}
+              </span>
+            ) : (
+              <Unknown />
+            )}
+          </Row>
+        ) : (
+          <>
+            <Row label="Location">{locationLabel(details)}</Row>
+            <Row label="Local time">
+              {localTime && details.timezone ? (
+                <>
+                  {localTime}
+                  <span className="block text-xs text-muted-foreground">
+                    {details.timezone.replaceAll("_", " ")}
+                  </span>
+                </>
+              ) : (
+                <Unknown />
+              )}
+            </Row>
+          </>
+        )}
         <Row label="Language">
           {details.language ? languageName(details.language) : <Unknown />}
         </Row>
-        <Row label="Device">{deviceLabel(details.device)}</Row>
-        <Row label="Browser">{details.browser ?? <Unknown />}</Row>
-        <Row label="System">{details.os ?? <Unknown />}</Row>
-        <Row label="Current page">
-          {details.page ? (
-            <a
-              href={details.page}
-              target="_blank"
-              rel="noreferrer"
-              className="underline-offset-4 hover:underline"
-            >
-              {displayUrl(details.page)}
-            </a>
-          ) : (
-            <Unknown />
-          )}
-        </Row>
-        <Row label="Came from">
-          {details.referrer ? (
-            displayUrl(details.referrer)
-          ) : (
-            <span className="text-muted-foreground">Direct visit</span>
-          )}
-        </Row>
+        {visitor.channel === "whatsapp" ? null : (
+          <>
+            <Row label="Device">{deviceLabel(details.device)}</Row>
+            <Row label="Browser">{details.browser ?? <Unknown />}</Row>
+            <Row label="System">{details.os ?? <Unknown />}</Row>
+            <Row label="Current page">
+              {details.page ? (
+                <a
+                  href={details.page}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline-offset-4 hover:underline"
+                >
+                  {displayUrl(details.page)}
+                </a>
+              ) : (
+                <Unknown />
+              )}
+            </Row>
+            <Row label="Came from">
+              {details.referrer ? (
+                displayUrl(details.referrer)
+              ) : (
+                <span className="text-muted-foreground">Direct visit</span>
+              )}
+            </Row>
+          </>
+        )}
         <Row label="First seen">
           <RelativeTime iso={visitor.firstSeenAt} />
         </Row>

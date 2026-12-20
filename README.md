@@ -54,9 +54,10 @@ Building along with the video? Start here:
 
 These diagrams show the original plan from the video. A few things changed while building:
 
-- Embeddings use Qwen3 through the Neon AI Gateway, not OpenAI.
+- Chat and embeddings use Google Gemini (`gemini-2.5-flash` and `gemini-embedding-001` at 1024 dimensions), not the OpenAI models from the video.
 - v1 has one owner per workspace, with no team features.
 - There are no rate limits, only safety limits like the maximum message length.
+- WhatsApp Cloud API is supported alongside the website widget.
 
 | Layer           | Choice                                                                                |
 | --------------- | ------------------------------------------------------------------------------------- |
@@ -64,7 +65,7 @@ These diagrams show the original plan from the video. A few things changed while
 | API             | oRPC v2, contract-first, served as RPC and OpenAPI, with TanStack Query               |
 | Database        | Neon Postgres + pgvector, through Prisma 8                                            |
 | Auth            | Neon Auth (Managed Better Auth)                                                       |
-| AI              | Vercel AI SDK 7 + Neon AI Gateway (chat models and Qwen3 embeddings)                  |
+| AI              | Vercel AI SDK 7 + Google Gemini (chat models and embeddings)                          |
 | Background jobs | Neon Functions: file ingest, suggested questions, auto-closing inactive conversations |
 | File storage    | Neon Object Storage                                                                   |
 | Real time       | Cloudflare PartyServer (formerly PartyKit) on Workers and Durable Objects             |
@@ -97,35 +98,66 @@ To build along with the video, install these agent skills first:
 
 ## Running it locally
 
-You need Node 24, pnpm 10, a [Neon](https://get.neon.com/oxgBLvX) project with Auth, Object Storage, Functions, and the AI Gateway enabled, and a Cloudflare account for the real-time Worker.
+You need Node 24, pnpm 10, a [Neon](https://get.neon.com/oxgBLvX) project with Auth, Object Storage, and Functions enabled, a Google Gemini API key, and a Cloudflare account for the real-time Worker.
 
 1. Install dependencies:
-
    ```sh
-   pnpm install
+    pnpm install
    ```
-
-2. Copy `apps/web/.env.example` to `apps/web/.env.local` and `apps/realtime/.dev.vars.example` to `apps/realtime/.dev.vars`, then fill them in from your Neon branch. Each variable is explained in the example files.
-
+2. Copy `apps/web/.env.example` to `apps/web/.env.local` and `apps/realtime/.dev.vars.example` to `apps/realtime/.dev.vars`, then fill them in from your Neon branch and Google AI Studio. Each variable is explained in the example files.
 3. Apply the database migrations:
-
    ```sh
-   pnpm --filter @marshaldesk/db db:migrate
+    pnpm --filter @marshaldesk/db db:migrate
    ```
-
-4. Deploy the background jobs to your Neon branch. Update the project and branch IDs in the `functions:*` scripts in `package.json` first.
-
+4. Deploy the background jobs and storage triggers to your Neon branch:
    ```sh
-   pnpm functions:deploy:dev
+    pnpm functions:plan:dev
+    pnpm functions:deploy:dev
    ```
-
+   To run them locally instead, use `pnpm functions:dev` and set `FUNCTIONS_URL=http://localhost:8788` in `apps/web/.env.local`. If you need the offline-friendly local runner, use `pnpm functions:dev:local`.
 5. Start the real-time Worker and the web app:
-
    ```sh
-   pnpm --filter @marshaldesk/realtime dev
-   pnpm dev
+    pnpm --filter @marshaldesk/realtime dev
+    pnpm dev
    ```
 
 Open [http://localhost:3000](http://localhost:3000), sign up, and add a few sources to the knowledge base. Then paste the widget snippet from the dashboard into any page served from `localhost` (allowed in development) and chat with your agent.
 
+If your network blocks outbound port 5432, point `DATABASE_URL` and `DATABASE_URL_UNPOOLED` at `127.0.0.1:5432` with `sslmode=disable`, set `NEON_DB_PROXY_TARGET` to your Neon compute host, and run `pnpm db:proxy` alongside the app.
+
 Other useful commands are `pnpm typecheck`, `pnpm lint`, `pnpm format`, and `pnpm build`.
+
+## Deploying
+
+Production env values go in your hosting provider, never from the local `127.0.0.1` tunnel. Use the real branch connection strings (`neon env pull`), your public app URL, and deployed service URLs.
+
+1. **Real-time Worker (Cloudflare)**
+
+   ```sh
+    pnpm --filter @marshaldesk/realtime exec wrangler login
+    pnpm --filter @marshaldesk/realtime exec wrangler secret put REALTIME_TOKEN_SECRET
+    pnpm --filter @marshaldesk/realtime exec wrangler secret put REALTIME_PUBLISH_SECRET
+    pnpm realtime:deploy
+   ```
+
+   Use the deployed URL (for example `https://marshaldesk-realtime.<subdomain>.workers.dev`) as `REALTIME_URL` and its host as `NEXT_PUBLIC_REALTIME_HOST`.
+
+2. **Background jobs (Neon Functions)**
+
+   ```sh
+    pnpm functions:plan:dev
+    pnpm functions:deploy:dev
+   ```
+
+   Before deploying, set `REALTIME_URL` in `apps/web/.env.local` to the deployed Worker URL. The function needs `FUNCTIONS_SECRET`, `REALTIME_URL`, `REALTIME_PUBLISH_SECRET`, `STORAGE_UPLOADS_BUCKET`, and `GOOGLE_GENERATIVE_AI_API_KEY`. Set the function's public URL as `FUNCTIONS_URL` for the web app.
+
+3. **Web app (Vercel)**
+   Import the repository, keep the default pnpm build (`pnpm build`), and set every variable in `apps/web/.env.example` in the Vercel project. Use `NEXT_PUBLIC_APP_URL=https://<your-domain>`, the deployed Worker URL/host, and the deployed function URL. Do not deploy the local DB proxy or the WhatsApp tunnel.
+
+4. **Neon Auth and storage**
+   Add `https://<your-domain>` as a trusted origin for Neon Auth and turn off `allow_localhost`. Run `pnpm --filter @marshaldesk/web storage:cors https://<your-domain>` so browser uploads work from the production origin.
+
+5. **WhatsApp**
+   Point the Meta webhook at `https://<your-domain>/api/whatsapp/webhook`, use a permanent System User token (or Embedded Signup), and set `WHATSAPP_ENCRYPTION_KEY` (`openssl rand -base64 32`). The env test-number mode and `pnpm whatsapp:tunnel` are local development only.
+
+Before the first production build, run `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, and `pnpm build`.

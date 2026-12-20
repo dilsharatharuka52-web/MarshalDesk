@@ -13,8 +13,12 @@ function requireEnv(name: string): string {
 }
 
 const uploadsBucket = process.env["STORAGE_UPLOADS_BUCKET"] ?? "uploads";
+const profileImagesBucket =
+  process.env["STORAGE_PROFILE_IMAGES_BUCKET"] ?? "profile-images";
 
 export default defineConfig({
+  auth: true,
+  aiGateway: true,
   functions: {
     jobs: {
       name: "MarshalDesk jobs",
@@ -24,12 +28,16 @@ export default defineConfig({
         REALTIME_URL: requireEnv("REALTIME_URL"),
         REALTIME_PUBLISH_SECRET: requireEnv("REALTIME_PUBLISH_SECRET"),
         STORAGE_UPLOADS_BUCKET: uploadsBucket,
+        GOOGLE_GENERATIVE_AI_API_KEY: requireEnv(
+          "GOOGLE_GENERATIVE_AI_API_KEY",
+        ),
       },
       dev: { port: 8788 },
     },
   },
   buckets: {
     [uploadsBucket]: {},
+    [profileImagesBucket]: { access: "public_read" },
   },
   triggers: {
     "source-uploaded": {

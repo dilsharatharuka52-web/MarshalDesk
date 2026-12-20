@@ -19,6 +19,7 @@ import {
 } from "react";
 import {
   appendMessage,
+  conversationListKey,
   conversationListOptions,
   inboxKey,
   receiveSummary,
@@ -43,6 +44,8 @@ import {
   useRealtimeRoom,
 } from "@/lib/realtime/use-realtime-room";
 import { inboxRoute } from "@/lib/routes";
+
+type ConversationList = { conversations: ConversationSummary[] };
 
 const WorkspaceStatusContext = createContext<RealtimeStatus>("disabled");
 
@@ -105,28 +108,46 @@ export function DashboardRealtime({ children }: { children: ReactNode }) {
     return token;
   }, []);
 
-  function notify(summary: ConversationSummary, message: Message) {
+  function notify(summary: ConversationSummary, body: string) {
     if (!notifiesOwner(summary.state)) return;
     const hidden = document.visibilityState !== "visible";
     if (hidden || openId !== summary.id) playNotificationSound();
-    if (!hidden) return;
     showNotification({
       title: `New message from ${visitorLabel(summary.visitor)}`,
-      body: notificationBody(message),
+      body,
       tag: summary.id,
       onClick: () => router.push(inboxRoute({ conversationId: summary.id })),
     });
   }
 
+  function notifyTransition(
+    previous: ConversationSummary | null,
+    summary: ConversationSummary,
+  ): void {
+    if (!previous) return;
+    if (notifiesOwner(previous.state) || !notifiesOwner(summary.state)) return;
+    notify(
+      summary,
+      summary.preview?.trim() || "A visitor is waiting for your help.",
+    );
+  }
+
   function onEvent(event: WorkspaceEvent) {
     switch (event.type) {
-      case "conversation.upserted":
+      case "conversation.upserted": {
+        const list = queryClient.getQueryData<ConversationList>(
+          conversationListKey(),
+        );
+        const previous =
+          list?.conversations.find((c) => c.id === event.summary.id) ?? null;
         receiveSummary(queryClient, event.summary);
+        notifyTransition(previous, event.summary);
         return;
+      }
       case "visitor.message":
         appendMessage(queryClient, event.message);
         receiveSummary(queryClient, event.summary);
-        notify(event.summary, event.message);
+        notify(event.summary, notificationBody(event.message));
         return;
       case "source.updated":
         receiveSource(queryClient, event.source);

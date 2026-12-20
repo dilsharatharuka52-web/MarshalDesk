@@ -1,4 +1,7 @@
+import { randomBytes } from "node:crypto";
+import type { ChannelValue } from "./channels";
 import { getDb } from "./client";
+import { isUniqueViolation } from "./errors";
 
 /** Visitor details as stored in `visitors.details`; `visitCount` lives in its own column. */
 export type StoredVisitorDetails = {
@@ -22,6 +25,9 @@ export type VisitDetailsUpdate = Pick<
 export type VisitorRecord = {
   id: string;
   workspaceId: string;
+  channel: ChannelValue;
+  /** The provider's id for the visitor: the WhatsApp id on WhatsApp, null on the widget. */
+  externalId: string | null;
   tokenHash: string;
   /** Raw jsonb; parse it with `visitorDetailsSchema` before use. */
   details: unknown;
@@ -33,6 +39,8 @@ export type VisitorRecord = {
 export const visitorFields = [
   "id",
   "workspaceId",
+  "channel",
+  "externalId",
   "tokenHash",
   "details",
   "visitCount",
@@ -43,6 +51,8 @@ export const visitorFields = [
 export type VisitorRow = {
   id: string;
   workspaceId: string;
+  channel: ChannelValue;
+  externalId: string | null;
   tokenHash: string;
   details: unknown;
   visitCount: number;
@@ -54,6 +64,8 @@ export function toVisitorRecord(row: VisitorRow): VisitorRecord {
   return {
     id: row.id,
     workspaceId: row.workspaceId,
+    channel: row.channel,
+    externalId: row.externalId,
     tokenHash: row.tokenHash,
     details: row.details,
     visitCount: row.visitCount,
@@ -64,7 +76,12 @@ export function toVisitorRecord(row: VisitorRow): VisitorRecord {
 
 export async function createVisitor(
   workspaceId: string,
-  input: { tokenHash: string; details: StoredVisitorDetails },
+  input: {
+    tokenHash: string;
+    details: StoredVisitorDetails;
+    channel?: ChannelValue;
+    externalId?: string | null;
+  },
 ): Promise<VisitorRecord> {
   const row = await getDb()
     .orm.public.Visitor.select(...visitorFields)
@@ -72,6 +89,10 @@ export async function createVisitor(
       workspaceId,
       tokenHash: input.tokenHash,
       details: input.details,
+      ...(input.channel ? { channel: input.channel } : {}),
+      ...(input.externalId !== undefined
+        ? { externalId: input.externalId }
+        : {}),
     });
   return toVisitorRecord(row);
 }
@@ -85,6 +106,63 @@ export async function findVisitor(
     .where({ id: visitorId, workspaceId })
     .first();
   return row ? toVisitorRecord(row) : null;
+}
+
+export async function findVisitorByExternalId(
+  workspaceId: string,
+  channel: ChannelValue,
+  externalId: string,
+): Promise<VisitorRecord | null> {
+  const row = await getDb()
+    .orm.public.Visitor.select(...visitorFields)
+    .where({ workspaceId, channel, externalId })
+    .first();
+  return row ? toVisitorRecord(row) : null;
+}
+
+// Prisma suffixes index names with a hash that changes with the index.
+const EXTERNAL_VISITOR_INDEX = {
+  prefix: "visitors_workspace_id_channel_external_id",
+};
+
+/** A random hash no token can match, so an external visitor can never present one. */
+function unmatchedTokenHash(): string {
+  return randomBytes(32).toString("hex");
+}
+
+/**
+ * Finds the visitor behind a WhatsApp id, creating them on first contact. Two
+ * messages from a new contact can arrive at once; the loser retries and finds
+ * the winner's row.
+ */
+export async function findOrCreateWhatsAppVisitor(
+  workspaceId: string,
+  input: { externalId: string; details: StoredVisitorDetails },
+): Promise<VisitorRecord> {
+  const existing = await findVisitorByExternalId(
+    workspaceId,
+    "whatsapp",
+    input.externalId,
+  );
+  if (existing) return existing;
+  try {
+    return await createVisitor(workspaceId, {
+      tokenHash: unmatchedTokenHash(),
+      details: input.details,
+      channel: "whatsapp",
+      externalId: input.externalId,
+    });
+  } catch (error) {
+    if (isUniqueViolation(error, EXTERNAL_VISITOR_INDEX)) {
+      const winner = await findVisitorByExternalId(
+        workspaceId,
+        "whatsapp",
+        input.externalId,
+      );
+      if (winner) return winner;
+    }
+    throw error;
+  }
 }
 
 /** Counts a returning visit and refreshes the details the widget reports each time. */

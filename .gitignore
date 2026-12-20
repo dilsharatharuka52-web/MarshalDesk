@@ -30,3 +30,5 @@ npm-debug.log*
 
 # built embed script
 apps/web/public/embed.js
+.neon
+.local-server.cjs

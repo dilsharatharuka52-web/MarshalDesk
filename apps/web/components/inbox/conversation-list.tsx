@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { useWorkspaceRealtimeStatus } from "@/components/dashboard/dashboard-realtime";
+import { ChannelBadge } from "@/components/inbox/channel-badge";
 import { ConnectionNote } from "@/components/inbox/connection-note";
 import { useNow } from "@/components/inbox/inbox-clock";
 import { useConversations } from "@/components/inbox/use-inbox";
@@ -66,7 +67,8 @@ function emptyCopy(filter: InboxFilter): {
     case "open":
       return {
         title: "No open conversations",
-        description: "New conversations from your widget show up here.",
+        description:
+          "New conversations from your widget or WhatsApp show up here.",
       };
     case "waiting":
       return {
@@ -324,6 +326,7 @@ function ConversationRow({
         ) : null}
         <span className="flex min-w-0 items-center gap-2 pt-0.5">
           <StateBadge state={conversation.state} />
+          <ChannelBadge channel={conversation.visitor.channel} />
           {waiting && conversation.handoffReason ? (
             <span className="truncate text-xs text-muted-foreground">
               {handoffReasonLabel(conversation.handoffReason)}

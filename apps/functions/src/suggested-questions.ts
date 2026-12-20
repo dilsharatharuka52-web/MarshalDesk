@@ -7,7 +7,7 @@ import {
 import { AGENT_MODELS, SUGGESTED_QUESTIONS_MAX } from "@marshaldesk/shared";
 import { generateText, Output } from "ai";
 import * as z from "zod";
-import { neon } from "./ai";
+import { googleProvider } from "./ai";
 import { logInfo } from "./log";
 import { publishWorkspaceEvent } from "./realtime";
 
@@ -98,14 +98,13 @@ export async function regenerateSuggestedQuestions(
 
   const sample = await listKnowledgeSample(workspaceId, SAMPLE_CHUNKS);
   const started = Date.now();
-  const { id: model, reasoningEffort } = AGENT_MODELS.suggestedQuestions;
+  const { id: model } = AGENT_MODELS.suggestedQuestions;
   const result = await generateText({
-    model: neon()(model),
+    model: googleProvider()(model),
     system: INSTRUCTIONS,
     prompt: sampleBlocks(sample),
     output: Output.object({ schema: outputSchema }),
     maxOutputTokens: 4000,
-    providerOptions: { openai: { reasoningEffort } },
   });
   const questions = cleanQuestions(result.output.questions);
 

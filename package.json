@@ -8,8 +8,13 @@
   "scripts": {
     "dev": "pnpm --filter @marshaldesk/web dev",
     "build": "pnpm --filter @marshaldesk/web build",
-    "functions:plan:dev": "neon config plan --project-id flat-cloud-39881619 --branch br-falling-forest-b1bz9ifj --env apps/web/.env.local",
-    "functions:deploy:dev": "neon deploy --project-id flat-cloud-39881619 --branch br-falling-forest-b1bz9ifj --env apps/web/.env.local --no-env-pull",
+    "db:proxy": "node scripts/neon-ws-proxy.mjs",
+    "whatsapp:tunnel": "node scripts/whatsapp-webhook-tunnel.mjs",
+    "functions:dev": "neon dev --env apps/web/.env.local",
+    "functions:dev:local": "pnpm --filter @marshaldesk/web exec esbuild ../functions/local-server.ts --bundle --platform=node --format=cjs --target=node24 --outfile=../../.local-server.cjs && node --env-file=apps/web/.env.local .local-server.cjs",
+    "functions:plan:dev": "neon config plan --project-id delicate-moon-40892102 --branch br-nameless-waterfall-be56qaif --env apps/web/.env.local",
+    "functions:deploy:dev": "neon deploy --project-id delicate-moon-40892102 --branch br-nameless-waterfall-be56qaif --env apps/web/.env.local --no-env-pull",
+    "realtime:deploy": "pnpm --filter @marshaldesk/realtime deploy",
     "realtime:deploy:dev": "pnpm --filter @marshaldesk/realtime deploy:dev",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
@@ -24,5 +29,8 @@
     "prettier": "^3.9.9",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@neon/env": "^2.1.16"
   }
 }

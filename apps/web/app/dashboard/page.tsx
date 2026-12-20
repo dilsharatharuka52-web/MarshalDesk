@@ -15,8 +15,12 @@ export const metadata: Metadata = {
 
 export default async function DashboardHomePage() {
   const queryClient = getQueryClient();
-  await queryClient.prefetchQuery(orpcServer.knowledge.get.queryOptions());
+  await Promise.all([
+    queryClient.prefetchQuery(orpcServer.knowledge.get.queryOptions()),
+    queryClient.prefetchQuery(orpcServer.whatsapp.getStatus.queryOptions()),
+  ]);
   const knowledgeKey = orpcServer.knowledge.key();
+  const whatsappKey = orpcServer.whatsapp.getStatus.queryKey();
 
   return (
     // The layout already dehydrates the shared queries.
@@ -24,7 +28,8 @@ export default async function DashboardHomePage() {
       state={dehydrate(queryClient, {
         shouldDehydrateQuery: (query) =>
           defaultShouldDehydrateQuery(query) &&
-          matchQuery({ queryKey: knowledgeKey }, query),
+          (matchQuery({ queryKey: knowledgeKey }, query) ||
+            matchQuery({ queryKey: whatsappKey }, query)),
       })}
     >
       <WidgetSettingsScreen />

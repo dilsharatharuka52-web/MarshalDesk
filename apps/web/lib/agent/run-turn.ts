@@ -32,6 +32,7 @@ import { z } from "zod";
 import { toMessages } from "@/lib/orpc/handlers/conversation-mappers";
 import { publishSavedChange } from "@/lib/orpc/handlers/realtime";
 import { publishConversationEvent } from "@/lib/realtime/publish";
+import { dispatchWhatsAppReply } from "@/lib/whatsapp/send";
 import { classifyMessage } from "./classify";
 import { languageModel, reasoningOptions, type AgentModelSpec } from "./models";
 import {
@@ -213,6 +214,7 @@ class AgentTurn {
         messageIds,
         stateChanged: false,
       });
+      await dispatchWhatsAppReply(workspaceId, conversationId, messageIds);
     } else {
       this.log.outcome = "discarded";
     }

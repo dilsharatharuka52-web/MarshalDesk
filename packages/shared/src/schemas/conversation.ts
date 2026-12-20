@@ -63,8 +63,16 @@ export const visitorDetailsSchema = z.object({
 });
 export type VisitorDetails = z.infer<typeof visitorDetailsSchema>;
 
+export const CHANNELS = ["widget", "whatsapp"] as const;
+export const channelSchema = z.enum(CHANNELS);
+export type Channel = z.infer<typeof channelSchema>;
+
 export const visitorSchema = z.object({
   id: z.string(),
+  /** Where the visitor reached the workspace; a conversation only uses one. */
+  channel: channelSchema,
+  /** The channel's identity: the WhatsApp number (digits) on WhatsApp, null on the widget. */
+  externalId: z.string().nullable(),
   details: visitorDetailsSchema,
   firstSeenAt: z.string(),
   lastSeenAt: z.string(),

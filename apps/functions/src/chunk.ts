@@ -141,13 +141,41 @@ function packSection(section: Section): string[] {
 }
 
 /**
+ * Packs tiny heading sections together up to the target size, so a document
+ * with many short sections doesn't turn into hundreds of tiny chunks.
+ */
+function mergeSmallSections(chunks: readonly string[]): string[] {
+  const merged: string[] = [];
+  let current = "";
+  for (const chunk of chunks) {
+    if (!chunk) continue;
+    if (!current) {
+      current = chunk;
+      continue;
+    }
+    const candidate = `${current}\n\n${chunk}`;
+    if (candidate.length <= TARGET_CHARS) {
+      current = candidate;
+    } else {
+      merged.push(current);
+      current = chunk;
+    }
+  }
+  if (current) merged.push(current);
+  return merged;
+}
+
+/**
  * Splits text into ~800-token chunks with ~100 tokens of overlap, by headings,
- * then paragraphs, then sentences. Each chunk starts with its heading path.
+ * then paragraphs, then sentences. Each section starts with its heading path.
  */
 export function chunkText(text: string): TextChunk[] {
-  return splitSections(text)
+  const sections = splitSections(text)
     .flatMap(packSection)
     .map((content) => content.trim())
-    .filter((content) => content.length > 0)
-    .map((content) => ({ content, tokenCount: estimateTokens(content) }));
+    .filter((content) => content.length > 0);
+  return mergeSmallSections(sections).map((content) => ({
+    content,
+    tokenCount: estimateTokens(content),
+  }));
 }

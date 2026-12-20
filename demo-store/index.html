@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aurora Supply — Everyday essentials</title>
+    <style>
+      :root {
+        --bg: #f7f5f0;
+        --ink: #1c1a17;
+        --muted: #6d675f;
+        --line: #e4ded3;
+        --card: #ffffff;
+        --accent: #1f4d3a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        background: rgba(247, 245, 240, 0.9);
+        position: sticky;
+        top: 0;
+        backdrop-filter: blur(10px);
+        z-index: 10;
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 68px;
+      }
+      .brand {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+      .nav nav {
+        display: flex;
+        gap: 24px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 48px;
+        align-items: center;
+        padding: 80px 0;
+      }
+      .eyebrow {
+        font-size: 13px;
+        color: var(--accent);
+        font-weight: 600;
+      }
+      h1 {
+        font-size: clamp(36px, 5vw, 64px);
+        line-height: 1.02;
+        letter-spacing: -0.045em;
+        margin: 14px 0 18px;
+      }
+      .lede {
+        font-size: 17px;
+        line-height: 1.6;
+        color: var(--muted);
+        max-width: 460px;
+      }
+      .cta {
+        display: inline-flex;
+        margin-top: 26px;
+        padding: 14px 22px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .hero-art {
+        aspect-ratio: 4 / 5;
+        border-radius: 28px;
+        background:
+          radial-gradient(circle at 30% 25%, #d8e6db 0, transparent 45%),
+          radial-gradient(circle at 70% 70%, #e9dcc6 0, transparent 50%),
+          linear-gradient(160deg, #e7efe8, #f3ece0);
+        border: 1px solid var(--line);
+        display: grid;
+        place-items: center;
+        font-size: 72px;
+      }
+      section {
+        padding: 56px 0;
+      }
+      .section-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        margin-bottom: 26px;
+      }
+      h2 {
+        font-size: 28px;
+        letter-spacing: -0.03em;
+        margin: 0;
+      }
+      .products {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      .product {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        overflow: hidden;
+      }
+      .thumb {
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        font-size: 56px;
+      }
+      .p1 {
+        background: #e8efe9;
+      }
+      .p2 {
+        background: #f2e7d8;
+      }
+      .p3 {
+        background: #e6e8f0;
+      }
+      .product .body {
+        padding: 16px 18px 20px;
+      }
+      .product h3 {
+        margin: 0;
+        font-size: 16px;
+      }
+      .product p {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .price {
+        margin-top: 12px;
+        font-weight: 600;
+      }
+      .faq {
+        border-top: 1px solid var(--line);
+      }
+      .faq-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .faq-item {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+      }
+      .faq-item h3 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+      .faq-item p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.55;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 36px 0 60px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      @media (max-width: 800px) {
+        .hero {
+          grid-template-columns: 1fr;
+          padding: 48px 0;
+        }
+        .hero-art {
+          aspect-ratio: 16 / 10;
+          font-size: 52px;
+        }
+        .products {
+          grid-template-columns: 1fr;
+        }
+        .faq-grid {
+          grid-template-columns: 1fr;
+        }
+        .nav nav {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap nav">
+        <div class="brand">Aurora Supply</div>
+        <nav>
+          <a href="#shop">Shop</a>
+          <a href="#faq">Help</a>
+          <a href="#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap hero">
+        <div>
+          <div class="eyebrow">New season</div>
+          <h1>Everyday essentials, beautifully made.</h1>
+          <p class="lede">
+            Thoughtful home goods and small-batch skincare, made to last. Free
+            shipping over $50, easy 30-day returns.
+          </p>
+          <a class="cta" href="#shop">Shop the collection</a>
+        </div>
+        <div class="hero-art">🌿</div>
+      </div>
+
+      <section id="shop">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Bestsellers</h2>
+            <span style="color: var(--muted); font-size: 14px">3 products</span>
+          </div>
+          <div class="products">
+            <article class="product">
+              <div class="thumb p1">🕯️</div>
+              <div class="body">
+                <h3>Cedar candle</h3>
+                <p>Hand-poured soy wax, 40h burn.</p>
+                <div class="price">$24</div>
+              </div>
+            </article>
+            <article class="product">
+              <div class="thumb p2">🧴</div>
+              <div class="body">
+                <h3>Daily lotion</h3>
+                <p>Fragrance-free, 250 ml.</p>
+                <div class="price">$18</div>
+              </div>
+            </article>
+            <article class="product">
+              <div class="thumb p3">🧺</div>
+              <div class="body">
+                <h3>Woven basket</h3>
+                <p>Natural seagrass, medium.</p>
+                <div class="price">$32</div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="faq">
+        <div class="wrap">
+          <div class="section-head"><h2>Help</h2></div>
+          <div class="faq-grid">
+            <div class="faq-item">
+              <h3>Shipping</h3>
+              <p>
+                Orders ship within 2 business days. Free shipping on orders over
+                $50. We ship to the US and Canada.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>Returns</h3>
+              <p>
+                Returns are accepted within 30 days of delivery. Items must be
+                unused and in original packaging. Email hello@aurorasupply.test
+                to start a return.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>Refunds</h3>
+              <p>
+                Refunds are issued to the original payment method within 5
+                business days after we receive the return.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>Ingredients</h3>
+              <p>
+                Our skincare is fragrance-free, vegan, and never tested on
+                animals. Full ingredient lists are on each product page.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="about">
+      <div class="wrap">
+        Aurora Supply — a sample store for testing the MarshalDesk widget.
+      </div>
+    </footer>
+  </body>
+</html>

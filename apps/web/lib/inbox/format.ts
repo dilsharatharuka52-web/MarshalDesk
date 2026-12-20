@@ -143,7 +143,12 @@ export function locationLabel(details: VisitorDetails): string {
 }
 
 /** Visitors are anonymous, so they're named after where they are. */
+/** The customer's identity: their WhatsApp number on WhatsApp, else a place. */
 export function visitorLabel(visitor: Visitor): string {
+  if (visitor.channel === "whatsapp") {
+    const phone = visitor.externalId?.replace(/^\+/, "");
+    return phone ? `+${phone}` : "WhatsApp customer";
+  }
   const { city, countryCode } = visitor.details;
   const place = city ?? (countryCode ? countryName(countryCode) : null);
   return place ? `Visitor from ${place}` : `Visitor ${visitor.id.slice(-4)}`;

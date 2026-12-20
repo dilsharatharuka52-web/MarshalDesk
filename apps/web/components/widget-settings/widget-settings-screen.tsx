@@ -12,6 +12,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useDashboardAccent } from "@/components/dashboard/accent-provider";
+import { WhatsAppSection } from "@/components/whatsapp/whatsapp-section";
 import { Toaster } from "@/components/ui/sonner";
 import type { WidgetAppearance } from "@/components/widget/types";
 import { widgetAccent } from "@/components/widget/widget-theme";
@@ -110,6 +111,7 @@ export function WidgetSettingsScreen() {
 
       <div className="grid gap-8 @5xl:grid-cols-[minmax(0,1fr)_25rem] @5xl:items-start">
         <div className="flex min-w-0 flex-col gap-8">
+          <WhatsAppSection />
           <AppearanceSection
             form={form}
             agentName={displayName}

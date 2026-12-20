@@ -2,6 +2,7 @@ import { oc } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { inboxContract } from "./contracts/inbox";
 import { knowledgeContract } from "./contracts/knowledge";
+import { whatsappContract } from "./contracts/whatsapp";
 import { widgetContract } from "./contracts/widget";
 import {
   avatarErrors,
@@ -31,6 +32,8 @@ export const ERROR_STATUS = {
   AVATAR_REJECTED: 422,
   VISITOR_UNAUTHORIZED: 401,
   DOMAIN_NOT_ALLOWED: 403,
+  WHATSAPP_NOT_CONFIGURED: 503,
+  WHATSAPP_CONNECTION_FAILED: 502,
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_STATUS;
@@ -132,6 +135,7 @@ export const contract = {
   widget: widgetContract,
   inbox: inboxContract,
   knowledge: knowledgeContract,
+  whatsapp: whatsappContract,
   realtime: {
     getToken: oc
       .errors({

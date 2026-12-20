@@ -39,13 +39,14 @@ model Workspace {
   createdAt      DateTime              @default(now()) @map("created_at")
   updatedAt      temporal.updatedAt() @map("updated_at")
 
-  members       Member[]
-  visitors      Visitor[]
-  conversations Conversation[]
-  messages      Message[]
-  sources       Source[]
-  chunks        Chunk[]
-  agentTurns    AgentTurn[]
+  members            Member[]
+  visitors           Visitor[]
+  conversations      Conversation[]
+  messages           Message[]
+  sources            Source[]
+  chunks             Chunk[]
+  agentTurns         AgentTurn[]
+  channelConnections ChannelConnection[]
 
   @@map("workspaces")
 }
@@ -100,10 +101,30 @@ enum MessageClassification {
   HumanRequest    = "human_request"
 }
 
+enum MessageDeliveryStatus {
+  @@type("pg/text@1")
+  Sent      = "sent"
+  Delivered = "delivered"
+  Read      = "read"
+  Failed    = "failed"
+}
+
+enum Channel {
+  @@type("pg/text@1")
+  Widget   = "widget"
+  Whatsapp = "whatsapp"
+}
+
 model Visitor {
   id          Uuid     @id @default(uuid(7))
   workspaceId Uuid     @map("workspace_id")
+  // How the visitor reaches the workspace. A visitor only ever uses one channel.
+  channel     Channel  @default(Widget)
+  // The provider's id for this visitor: the WhatsApp id (phone number) on WhatsApp,
+  // null on the widget, where the token is the identity.
+  externalId  String?  @map("external_id")
   // SHA-256 of the secret carried in the visitor token; the token itself is never stored.
+  // WhatsApp visitors get a random, unmatched hash because they never present a token.
   tokenHash   String   @unique @map("token_hash")
   details     Jsonb
   visitCount  Int      @default(1) @map("visit_count")
@@ -113,6 +134,7 @@ model Visitor {
   workspace     Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   conversations Conversation[]
 
+  @@unique([workspaceId, channel, externalId])
   @@index([workspaceId])
   @@map("visitors")
 }
@@ -121,6 +143,8 @@ model Conversation {
   id                   Uuid              @id @default(uuid(7))
   workspaceId          Uuid              @map("workspace_id")
   visitorId            Uuid              @map("visitor_id")
+  // The channel the conversation runs on. Inherited from the visitor, fixed per conversation.
+  channel              Channel           @default(Widget)
   state                ConversationState
   handoffReason        HandoffReason?    @map("handoff_reason")
   lastMessageAt        DateTime          @default(now()) @map("last_message_at")
@@ -151,6 +175,11 @@ model Message {
   event          Jsonb?
   classification MessageClassification?
   declined       Boolean                @default(false)
+  // The channel provider's message id. Inbound: WhatsApp's wamid, used to dedupe
+  // webhook retries. Outbound: the id returned once WhatsApp accepts the send.
+  externalId     String?                @unique @map("external_id")
+  // Outbound WhatsApp delivery receipt, updated from webhook status events.
+  deliveryStatus MessageDeliveryStatus? @map("delivery_status")
   createdAt      DateTime               @default(now()) @map("created_at")
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
@@ -264,4 +293,32 @@ model AgentTurn {
   @@index([workspaceId, createdAt])
   @@index([messageId])
   @@map("agent_turns")
+}
+
+enum ChannelProvider {
+  @@type("pg/text@1")
+  WhatsappCloud = "whatsapp_cloud"
+}
+
+// A workspace's link to an external channel. One row per connected number; an
+// incoming webhook resolves the provider's id to exactly one workspace here.
+model ChannelConnection {
+  id           Uuid            @id @default(uuid(7))
+  workspaceId  Uuid            @map("workspace_id")
+  provider     ChannelProvider @default(WhatsappCloud)
+  // The Meta phone number id. Unique so a webhook maps to one workspace, never two.
+  externalId   String          @unique @map("external_id")
+  // The WhatsApp Business Account id, kept for support and future features.
+  wabaId       String?         @map("waba_id")
+  // The human-readable number, shown in settings and logs.
+  displayPhone String?         @map("display_phone")
+  // Permanent access token, encrypted at rest before storage.
+  accessToken  String          @map("access_token")
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    temporal.updatedAt() @map("updated_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("channel_connections")
 }

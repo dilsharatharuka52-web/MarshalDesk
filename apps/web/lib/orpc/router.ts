@@ -10,6 +10,7 @@ import {
 import * as inbox from "./handlers/inbox";
 import * as knowledge from "./handlers/knowledge";
 import { getToken } from "./handlers/realtime";
+import * as whatsapp from "./handlers/whatsapp";
 import {
   getConfig,
   getRealtimeToken,
@@ -77,6 +78,14 @@ export const router = base.router({
     handBack: inbox.handBack,
     close: inbox.close,
     markRead: inbox.markRead,
+  },
+  whatsapp: {
+    getStatus: whatsapp.getStatus,
+    connect: whatsapp.connect,
+    connectWithToken: whatsapp.connectWithToken,
+    connectTestNumber: whatsapp.connectTestNumber,
+    testConnection: whatsapp.testConnection,
+    disconnect: whatsapp.disconnect,
   },
   knowledge: {
     get: knowledge.get,

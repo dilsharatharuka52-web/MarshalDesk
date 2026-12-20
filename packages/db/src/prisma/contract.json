@@ -8,6 +8,10 @@
       "model": "AgentTurn",
       "namespace": "public"
     },
+    "channel_connections": {
+      "model": "ChannelConnection",
+      "namespace": "public"
+    },
     "chunks": {
       "model": "Chunk",
       "namespace": "public"
@@ -67,6 +71,28 @@
               {
                 "name": "Failed",
                 "value": "failed"
+              }
+            ]
+          },
+          "Channel": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "Widget",
+                "value": "widget"
+              },
+              {
+                "name": "Whatsapp",
+                "value": "whatsapp"
+              }
+            ]
+          },
+          "ChannelProvider": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "WhatsappCloud",
+                "value": "whatsapp_cloud"
               }
             ]
           },
@@ -160,6 +186,27 @@
               {
                 "name": "HumanRequest",
                 "value": "human_request"
+              }
+            ]
+          },
+          "MessageDeliveryStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "Sent",
+                "value": "sent"
+              },
+              {
+                "name": "Delivered",
+                "value": "delivered"
+              },
+              {
+                "name": "Read",
+                "value": "read"
+              },
+              {
+                "name": "Failed",
+                "value": "failed"
               }
             ]
           },
@@ -500,6 +547,130 @@
               "table": "agent_turns"
             }
           },
+          "ChannelConnection": {
+            "fields": {
+              "accessToken": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "displayPhone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "externalId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "provider": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ChannelProvider",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "wabaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "workspaceId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "workspace": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "workspaceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Workspace",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "accessToken": {
+                  "column": "access_token"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "displayPhone": {
+                  "column": "display_phone"
+                },
+                "externalId": {
+                  "column": "external_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "provider": {
+                  "column": "provider"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
+                "wabaId": {
+                  "column": "waba_id"
+                },
+                "workspaceId": {
+                  "column": "workspace_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "channel_connections"
+            }
+          },
           "Chunk": {
             "fields": {
               "content": {
@@ -629,6 +800,19 @@
           },
           "Conversation": {
             "fields": {
+              "channel": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "Channel",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "closedAt": {
                 "nullable": true,
                 "type": {
@@ -770,6 +954,9 @@
             },
             "storage": {
               "fields": {
+                "channel": {
+                  "column": "channel"
+                },
                 "closedAt": {
                   "column": "closed_at"
                 },
@@ -1003,10 +1190,30 @@
                   "kind": "scalar"
                 }
               },
+              "deliveryStatus": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "MessageDeliveryStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "event": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "externalId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -1117,8 +1324,14 @@
                 "declined": {
                   "column": "declined"
                 },
+                "deliveryStatus": {
+                  "column": "delivery_status"
+                },
                 "event": {
                   "column": "event"
+                },
+                "externalId": {
+                  "column": "external_id"
                 },
                 "id": {
                   "column": "id"
@@ -1341,10 +1554,30 @@
           },
           "Visitor": {
             "fields": {
+              "channel": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "Channel",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "details": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "externalId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -1426,8 +1659,14 @@
             },
             "storage": {
               "fields": {
+                "channel": {
+                  "column": "channel"
+                },
                 "details": {
                   "column": "details"
+                },
+                "externalId": {
+                  "column": "external_id"
                 },
                 "firstSeenAt": {
                   "column": "first_seen_at"
@@ -1573,6 +1812,21 @@
                 },
                 "to": {
                   "model": "AgentTurn",
+                  "namespace": "public"
+                }
+              },
+              "channelConnections": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "workspaceId"
+                  ]
+                },
+                "to": {
+                  "model": "ChannelConnection",
                   "namespace": "public"
                 }
               },
@@ -1967,6 +2221,117 @@
               },
               "uniques": []
             },
+            "channel_connections": {
+              "checks": [
+                {
+                  "expression": "\"provider\" IN ('whatsapp_cloud')",
+                  "name": "channel_connections_provider_check_a503c89e",
+                  "prefix": "channel_connections_provider_check"
+                }
+              ],
+              "columns": {
+                "access_token": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "display_phone": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "external_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": false
+                },
+                "provider": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "whatsapp_cloud"
+                  },
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ChannelProvider",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "waba_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "workspace_id": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "workspace_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "channel_connections"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "workspaces"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "workspace_id"
+                  ],
+                  "name": "channel_connections_workspace_id_idx_90a9f461",
+                  "prefix": "channel_connections_workspace_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "external_id"
+                  ]
+                }
+              ]
+            },
             "chunks": {
               "columns": {
                 "content": {
@@ -2090,6 +2455,11 @@
             "conversations": {
               "checks": [
                 {
+                  "expression": "\"channel\" IN ('widget', 'whatsapp')",
+                  "name": "conversations_channel_check_23e291c8",
+                  "prefix": "conversations_channel_check"
+                },
+                {
                   "expression": "\"handoff_reason\" IN ('low_confidence', 'no_relevant_knowledge', 'visitor_requested', 'agent_off')",
                   "name": "conversations_handoff_reason_check_ae20b9e1",
                   "prefix": "conversations_handoff_reason_check"
@@ -2101,6 +2471,21 @@
                 }
               ],
               "columns": {
+                "channel": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "widget"
+                  },
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "Channel",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
                 "closed_at": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "nativeType": "timestamptz",
@@ -2370,6 +2755,11 @@
                   "expression": "\"classification\" IN ('support_question', 'small_talk', 'off_topic', 'human_request')",
                   "name": "messages_classification_check_2c7798de",
                   "prefix": "messages_classification_check"
+                },
+                {
+                  "expression": "\"delivery_status\" IN ('sent', 'delivered', 'read', 'failed')",
+                  "name": "messages_delivery_status_check_a9a8c469",
+                  "prefix": "messages_delivery_status_check"
                 }
               ],
               "columns": {
@@ -2427,9 +2817,25 @@
                   "nativeType": "bool",
                   "nullable": false
                 },
+                "delivery_status": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "MessageDeliveryStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
                 "event": {
                   "codecId": "pg/jsonb@1",
                   "nativeType": "jsonb",
+                  "nullable": true
+                },
+                "external_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "id": {
@@ -2541,7 +2947,13 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "external_id"
+                  ]
+                }
+              ]
             },
             "sources": {
               "checks": [
@@ -2717,11 +3129,38 @@
               "uniques": []
             },
             "visitors": {
+              "checks": [
+                {
+                  "expression": "\"channel\" IN ('widget', 'whatsapp')",
+                  "name": "visitors_channel_check_23e291c8",
+                  "prefix": "visitors_channel_check"
+                }
+              ],
               "columns": {
+                "channel": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "widget"
+                  },
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "Channel",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
                 "details": {
                   "codecId": "pg/jsonb@1",
                   "nativeType": "jsonb",
                   "nullable": false
+                },
+                "external_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "first_seen_at": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -2804,6 +3243,13 @@
                 {
                   "columns": [
                     "token_hash"
+                  ]
+                },
+                {
+                  "columns": [
+                    "workspace_id",
+                    "channel",
+                    "external_id"
                   ]
                 }
               ]
@@ -2958,6 +3404,19 @@
                 "failed"
               ]
             },
+            "Channel": {
+              "kind": "valueSet",
+              "values": [
+                "widget",
+                "whatsapp"
+              ]
+            },
+            "ChannelProvider": {
+              "kind": "valueSet",
+              "values": [
+                "whatsapp_cloud"
+              ]
+            },
             "ConversationState": {
               "kind": "valueSet",
               "values": [
@@ -2998,6 +3457,15 @@
                 "small_talk",
                 "off_topic",
                 "human_request"
+              ]
+            },
+            "MessageDeliveryStatus": {
+              "kind": "valueSet",
+              "values": [
+                "sent",
+                "delivered",
+                "read",
+                "failed"
               ]
             },
             "SourceKind": {
@@ -3041,10 +3509,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b759717b02b8c792c5847b3548a557441861ec4a6ba83f65a527fd9c1ec8adc5"
+    "storageHash": "f1db3d1dd0a6f03fc2669e6e0a3ac6a1d2e261e46edabb0e9579d75e1b893a66"
   },
   "execution": {
-    "executionHash": "f1cc9245eee4638fa57868dd1a831c5556a9ec6eb896bed3399eae1277902c12",
+    "executionHash": "389531eb85355868d19e69536e497b94cca0bb60aea6a50152b17292dd9a4e14",
     "mutations": {
       "defaults": [
         {
@@ -3055,6 +3523,32 @@
           "ref": {
             "entry": "agent_turns",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "channel_connections",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "instantNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "instantNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "channel_connections",
+            "field": "updated_at",
             "namespace": "public"
           }
         },

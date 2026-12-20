@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactElement, ReactNode } from "react";
+import { ChannelBadge } from "@/components/inbox/channel-badge";
 import { Composer } from "@/components/inbox/composer";
 import { ConnectionNote } from "@/components/inbox/connection-note";
 import { useNow } from "@/components/inbox/inbox-clock";
@@ -50,6 +51,7 @@ import {
   visitorLabel,
   visitorLocalTime,
 } from "@/lib/inbox/format";
+import { useHydrated } from "@/lib/use-hydrated";
 
 type DetailsControl = {
   open: boolean;
@@ -211,6 +213,7 @@ export function ConversationPane({
   const now = useNow();
   useMarkRead(conversation);
   const room = useConversationRoom(conversation?.id);
+  const hydrated = useHydrated();
 
   if (!conversation) {
     return (
@@ -277,10 +280,13 @@ export function ConversationPane({
             <h2 className="truncate text-sm font-semibold tracking-[-0.01em]">
               {visitorLabel(conversation.visitor)}
             </h2>
+            <ChannelBadge channel={conversation.visitor.channel} />
             <StateBadge state={conversation.state} />
           </div>
           <p className="hidden truncate text-xs text-muted-foreground @md:block">
-            {locationLabel(visitorDetails)}
+            {conversation.visitor.channel === "whatsapp"
+              ? "WhatsApp customer"
+              : locationLabel(visitorDetails)}
             {localTime ? ` · ${localTime} local time` : null}
           </p>
         </div>
@@ -290,7 +296,7 @@ export function ConversationPane({
         <DetailsToggle details={details} />
       </PaneHeader>
       <ScrollArea className="min-h-0 flex-1">
-        {detail ? (
+        {hydrated && detail ? (
           <MessageThread
             conversation={detail}
             visitorTyping={room.visitorTyping}

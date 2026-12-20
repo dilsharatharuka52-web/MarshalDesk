@@ -39,9 +39,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'b759717b02b8c792c5847b3548a557441861ec4a6ba83f65a527fd9c1ec8adc5'>;
+  StorageHashBase<'f1db3d1dd0a6f03fc2669e6e0a3ac6a1d2e261e46edabb0e9579d75e1b893a66'>;
 export type ExecutionHash =
-  ExecutionHashBase<'f1cc9245eee4638fa57868dd1a831c5556a9ec6eb896bed3399eae1277902c12'>;
+  ExecutionHashBase<'389531eb85355868d19e69536e497b94cca0bb60aea6a50152b17292dd9a4e14'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -278,6 +278,17 @@ export type FieldOutputTypes = {
       readonly tokensOut: CodecTypes['pg/int4@1']['output'];
       readonly workspaceId: CodecTypes['pg/uuid@1']['output'];
     };
+    readonly ChannelConnection: {
+      readonly accessToken: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly displayPhone: CodecTypes['pg/text@1']['output'] | null;
+      readonly externalId: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly provider: 'whatsapp_cloud';
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly wabaId: CodecTypes['pg/text@1']['output'] | null;
+      readonly workspaceId: CodecTypes['pg/uuid@1']['output'];
+    };
     readonly Chunk: {
       readonly content: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -289,6 +300,7 @@ export type FieldOutputTypes = {
       readonly workspaceId: CodecTypes['pg/uuid@1']['output'];
     };
     readonly Conversation: {
+      readonly channel: 'widget' | 'whatsapp';
       readonly closedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly handoffReason:
@@ -321,7 +333,9 @@ export type FieldOutputTypes = {
       readonly conversationId: CodecTypes['pg/uuid@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly declined: CodecTypes['pg/bool@1']['output'];
+      readonly deliveryStatus: 'sent' | 'delivered' | 'read' | 'failed' | null;
       readonly event: CodecTypes['pg/jsonb@1']['output'] | null;
+      readonly externalId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly memberId: CodecTypes['pg/uuid@1']['output'] | null;
       readonly workspaceId: CodecTypes['pg/uuid@1']['output'];
@@ -344,7 +358,9 @@ export type FieldOutputTypes = {
       readonly workspaceId: CodecTypes['pg/uuid@1']['output'];
     };
     readonly Visitor: {
+      readonly channel: 'widget' | 'whatsapp';
       readonly details: CodecTypes['pg/jsonb@1']['output'];
+      readonly externalId: CodecTypes['pg/text@1']['output'] | null;
       readonly firstSeenAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly lastSeenAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -393,6 +409,17 @@ export type FieldInputTypes = {
       readonly tokensOut: CodecTypes['pg/int4@1']['input'];
       readonly workspaceId: CodecTypes['pg/uuid@1']['input'];
     };
+    readonly ChannelConnection: {
+      readonly accessToken: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly displayPhone: CodecTypes['pg/text@1']['input'] | null;
+      readonly externalId: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly provider: 'whatsapp_cloud';
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly wabaId: CodecTypes['pg/text@1']['input'] | null;
+      readonly workspaceId: CodecTypes['pg/uuid@1']['input'];
+    };
     readonly Chunk: {
       readonly content: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -404,6 +431,7 @@ export type FieldInputTypes = {
       readonly workspaceId: CodecTypes['pg/uuid@1']['input'];
     };
     readonly Conversation: {
+      readonly channel: 'widget' | 'whatsapp';
       readonly closedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly handoffReason:
@@ -436,7 +464,9 @@ export type FieldInputTypes = {
       readonly conversationId: CodecTypes['pg/uuid@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly declined: CodecTypes['pg/bool@1']['input'];
+      readonly deliveryStatus: 'sent' | 'delivered' | 'read' | 'failed' | null;
       readonly event: CodecTypes['pg/jsonb@1']['input'] | null;
+      readonly externalId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly memberId: CodecTypes['pg/uuid@1']['input'] | null;
       readonly workspaceId: CodecTypes['pg/uuid@1']['input'];
@@ -459,7 +489,9 @@ export type FieldInputTypes = {
       readonly workspaceId: CodecTypes['pg/uuid@1']['input'];
     };
     readonly Visitor: {
+      readonly channel: 'widget' | 'whatsapp';
       readonly details: CodecTypes['pg/jsonb@1']['input'];
+      readonly externalId: CodecTypes['pg/text@1']['input'] | null;
       readonly firstSeenAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly lastSeenAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -508,6 +540,17 @@ export type StorageColumnTypes = {
       readonly tokens_out: CodecTypes['pg/int4@1']['output'];
       readonly workspace_id: CodecTypes['pg/uuid@1']['output'];
     };
+    readonly channel_connections: {
+      readonly access_token: CodecTypes['pg/text@1']['output'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly display_phone: CodecTypes['pg/text@1']['output'] | null;
+      readonly external_id: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly provider: 'whatsapp_cloud';
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly waba_id: CodecTypes['pg/text@1']['output'] | null;
+      readonly workspace_id: CodecTypes['pg/uuid@1']['output'];
+    };
     readonly chunks: {
       readonly content: CodecTypes['pg/text@1']['output'];
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -519,6 +562,7 @@ export type StorageColumnTypes = {
       readonly workspace_id: CodecTypes['pg/uuid@1']['output'];
     };
     readonly conversations: {
+      readonly channel: 'widget' | 'whatsapp';
       readonly closed_at: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly handoff_reason:
@@ -551,7 +595,9 @@ export type StorageColumnTypes = {
       readonly conversation_id: CodecTypes['pg/uuid@1']['output'];
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly declined: CodecTypes['pg/bool@1']['output'];
+      readonly delivery_status: 'sent' | 'delivered' | 'read' | 'failed' | null;
       readonly event: CodecTypes['pg/jsonb@1']['output'] | null;
+      readonly external_id: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly member_id: CodecTypes['pg/uuid@1']['output'] | null;
       readonly workspace_id: CodecTypes['pg/uuid@1']['output'];
@@ -574,7 +620,9 @@ export type StorageColumnTypes = {
       readonly workspace_id: CodecTypes['pg/uuid@1']['output'];
     };
     readonly visitors: {
+      readonly channel: 'widget' | 'whatsapp';
       readonly details: CodecTypes['pg/jsonb@1']['output'];
+      readonly external_id: CodecTypes['pg/text@1']['output'] | null;
       readonly first_seen_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly last_seen_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -623,6 +671,17 @@ export type StorageColumnInputTypes = {
       readonly tokens_out: CodecTypes['pg/int4@1']['input'];
       readonly workspace_id: CodecTypes['pg/uuid@1']['input'];
     };
+    readonly channel_connections: {
+      readonly access_token: CodecTypes['pg/text@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly display_phone: CodecTypes['pg/text@1']['input'] | null;
+      readonly external_id: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly provider: 'whatsapp_cloud';
+      readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly waba_id: CodecTypes['pg/text@1']['input'] | null;
+      readonly workspace_id: CodecTypes['pg/uuid@1']['input'];
+    };
     readonly chunks: {
       readonly content: CodecTypes['pg/text@1']['input'];
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -634,6 +693,7 @@ export type StorageColumnInputTypes = {
       readonly workspace_id: CodecTypes['pg/uuid@1']['input'];
     };
     readonly conversations: {
+      readonly channel: 'widget' | 'whatsapp';
       readonly closed_at: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly handoff_reason:
@@ -666,7 +726,9 @@ export type StorageColumnInputTypes = {
       readonly conversation_id: CodecTypes['pg/uuid@1']['input'];
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly declined: CodecTypes['pg/bool@1']['input'];
+      readonly delivery_status: 'sent' | 'delivered' | 'read' | 'failed' | null;
       readonly event: CodecTypes['pg/jsonb@1']['input'] | null;
+      readonly external_id: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly member_id: CodecTypes['pg/uuid@1']['input'] | null;
       readonly workspace_id: CodecTypes['pg/uuid@1']['input'];
@@ -689,7 +751,9 @@ export type StorageColumnInputTypes = {
       readonly workspace_id: CodecTypes['pg/uuid@1']['input'];
     };
     readonly visitors: {
+      readonly channel: 'widget' | 'whatsapp';
       readonly details: CodecTypes['pg/jsonb@1']['input'];
+      readonly external_id: CodecTypes['pg/text@1']['input'] | null;
       readonly first_seen_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly last_seen_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -741,6 +805,19 @@ export namespace Models {
     workspace: public_Workspace;
     readonly [RelationKeys]?: 'message' | 'workspace';
   };
+  export type public_ChannelConnection = {
+    accessToken: CodecTypes['pg/text@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    displayPhone: CodecTypes['pg/text@1']['output'] | null;
+    externalId: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/uuid@1']['output'];
+    provider: 'whatsapp_cloud';
+    updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    wabaId: CodecTypes['pg/text@1']['output'] | null;
+    workspaceId: CodecTypes['pg/uuid@1']['output'];
+    workspace: public_Workspace;
+    readonly [RelationKeys]?: 'workspace';
+  };
   export type public_Chunk = {
     content: CodecTypes['pg/text@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -755,6 +832,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'source' | 'workspace';
   };
   export type public_Conversation = {
+    channel: 'widget' | 'whatsapp';
     closedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     handoffReason:
@@ -793,7 +871,9 @@ export namespace Models {
     conversationId: CodecTypes['pg/uuid@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     declined: CodecTypes['pg/bool@1']['output'];
+    deliveryStatus: 'sent' | 'delivered' | 'read' | 'failed' | null;
     event: CodecTypes['pg/jsonb@1']['output'] | null;
+    externalId: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/uuid@1']['output'];
     memberId: CodecTypes['pg/uuid@1']['output'] | null;
     workspaceId: CodecTypes['pg/uuid@1']['output'];
@@ -824,7 +904,9 @@ export namespace Models {
     readonly [RelationKeys]?: 'chunks' | 'workspace';
   };
   export type public_Visitor = {
+    channel: 'widget' | 'whatsapp';
     details: CodecTypes['pg/jsonb@1']['output'];
+    externalId: CodecTypes['pg/text@1']['output'] | null;
     firstSeenAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     id: CodecTypes['pg/uuid@1']['output'];
     lastSeenAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -850,6 +932,7 @@ export namespace Models {
     suggestedQuestions: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     agentTurns: public_AgentTurn[];
+    channelConnections: public_ChannelConnection[];
     chunks: public_Chunk[];
     conversations: public_Conversation[];
     members: public_Member[];
@@ -857,13 +940,21 @@ export namespace Models {
     sources: public_Source[];
     visitors: public_Visitor[];
     readonly [RelationKeys]?:
-      'agentTurns' | 'chunks' | 'conversations' | 'members' | 'messages' | 'sources' | 'visitors';
+      | 'agentTurns'
+      | 'channelConnections'
+      | 'chunks'
+      | 'conversations'
+      | 'members'
+      | 'messages'
+      | 'sources'
+      | 'visitors';
   };
 }
 
 export declare const models: {
   public: {
     AgentTurn: Models.public_AgentTurn;
+    ChannelConnection: Models.public_ChannelConnection;
     Chunk: Models.public_Chunk;
     Conversation: Models.public_Conversation;
     Member: Models.public_Member;
@@ -1060,6 +1151,84 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly channel_connections: {
+              columns: {
+                readonly access_token: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly display_phone: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly external_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly provider: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'whatsapp_cloud'>;
+                  };
+                };
+                readonly updated_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+                readonly waba_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly workspace_id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['external_id'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'channel_connections_workspace_id_idx_90a9f461';
+                  readonly prefix: 'channel_connections_workspace_id_idx';
+                  readonly columns: readonly ['workspace_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'channel_connections';
+                    readonly columns: readonly ['workspace_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'workspaces';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly chunks: {
               columns: {
                 readonly content: {
@@ -1156,6 +1325,15 @@ type ContractBase = Omit<
             };
             readonly conversations: {
               columns: {
+                readonly channel: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'widget'>;
+                  };
+                };
                 readonly closed_at: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -1380,9 +1558,19 @@ type ContractBase = Omit<
                     readonly value: DefaultLiteralValue<'pg/bool@1', false>;
                   };
                 };
+                readonly delivery_status: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly event: {
                   readonly nativeType: 'jsonb';
                   readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                };
+                readonly external_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
                 readonly id: {
@@ -1402,7 +1590,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['external_id'] }];
               indexes: readonly [
                 {
                   readonly name: 'messages_conversation_id_created_at_idx_13048a6f';
@@ -1596,10 +1784,24 @@ type ContractBase = Omit<
             };
             readonly visitors: {
               columns: {
+                readonly channel: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'widget'>;
+                  };
+                };
                 readonly details: {
                   readonly nativeType: 'jsonb';
                   readonly codecId: 'pg/jsonb@1';
                   readonly nullable: false;
+                };
+                readonly external_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                 };
                 readonly first_seen_at: {
                   readonly nativeType: 'timestamptz';
@@ -1639,7 +1841,10 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['token_hash'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['token_hash'] },
+                { readonly columns: readonly ['workspace_id', 'channel', 'external_id'] },
+              ];
               indexes: readonly [
                 {
                   readonly name: 'visitors_workspace_id_idx_90a9f461';
@@ -1770,6 +1975,14 @@ type ContractBase = Omit<
                 'failed',
               ];
             };
+            readonly Channel: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['widget', 'whatsapp'];
+            };
+            readonly ChannelProvider: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['whatsapp_cloud'];
+            };
             readonly ConversationState: {
               readonly kind: 'valueSet';
               readonly values: readonly ['ai', 'waiting', 'human', 'closed'];
@@ -1796,6 +2009,10 @@ type ContractBase = Omit<
                 'off_topic',
                 'human_request',
               ];
+            };
+            readonly MessageDeliveryStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['sent', 'delivered', 'read', 'failed'];
             };
             readonly SourceKind: {
               readonly kind: 'valueSet';
@@ -1835,6 +2052,10 @@ type ContractBase = Omit<
     readonly agent_turns: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'AgentTurn';
+    };
+    readonly channel_connections: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ChannelConnection';
     };
     readonly chunks: { readonly namespace: 'public' & NamespaceId; readonly model: 'Chunk' };
     readonly conversations: {
@@ -1991,6 +2212,81 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly ChannelConnection: {
+            readonly fields: {
+              readonly accessToken: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly displayPhone: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly externalId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly provider: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly wabaId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly workspaceId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly workspace: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Workspace';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['workspaceId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'channel_connections';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly accessToken: { readonly column: 'access_token' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly displayPhone: { readonly column: 'display_phone' };
+                readonly externalId: { readonly column: 'external_id' };
+                readonly id: { readonly column: 'id' };
+                readonly provider: { readonly column: 'provider' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+                readonly wabaId: { readonly column: 'waba_id' };
+                readonly workspaceId: { readonly column: 'workspace_id' };
+              };
+            };
+          };
           readonly Chunk: {
             readonly fields: {
               readonly content: {
@@ -2076,6 +2372,10 @@ type ContractBase = Omit<
           };
           readonly Conversation: {
             readonly fields: {
+              readonly channel: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly closedAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -2180,6 +2480,7 @@ type ContractBase = Omit<
               readonly table: 'conversations';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly channel: { readonly column: 'channel' };
                 readonly closedAt: { readonly column: 'closed_at' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly handoffReason: { readonly column: 'handoff_reason' };
@@ -2309,9 +2610,17 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly deliveryStatus: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly event: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly externalId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly id: {
                 readonly nullable: false;
@@ -2385,7 +2694,9 @@ type ContractBase = Omit<
                 readonly conversationId: { readonly column: 'conversation_id' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly declined: { readonly column: 'declined' };
+                readonly deliveryStatus: { readonly column: 'delivery_status' };
                 readonly event: { readonly column: 'event' };
+                readonly externalId: { readonly column: 'external_id' };
                 readonly id: { readonly column: 'id' };
                 readonly memberId: { readonly column: 'member_id' };
                 readonly workspaceId: { readonly column: 'workspace_id' };
@@ -2510,9 +2821,17 @@ type ContractBase = Omit<
           };
           readonly Visitor: {
             readonly fields: {
+              readonly channel: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly details: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly externalId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly firstSeenAt: {
                 readonly nullable: false;
@@ -2574,7 +2893,9 @@ type ContractBase = Omit<
               readonly table: 'visitors';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly channel: { readonly column: 'channel' };
                 readonly details: { readonly column: 'details' };
+                readonly externalId: { readonly column: 'external_id' };
                 readonly firstSeenAt: { readonly column: 'first_seen_at' };
                 readonly id: { readonly column: 'id' };
                 readonly lastSeenAt: { readonly column: 'last_seen_at' };
@@ -2655,6 +2976,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'AgentTurn';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['workspaceId'];
+                };
+              };
+              readonly channelConnections: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ChannelConnection';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -2762,6 +3094,19 @@ type ContractBase = Omit<
               { readonly name: 'Failed'; readonly value: 'failed' },
             ];
           };
+          readonly Channel: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'Widget'; readonly value: 'widget' },
+              { readonly name: 'Whatsapp'; readonly value: 'whatsapp' },
+            ];
+          };
+          readonly ChannelProvider: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'WhatsappCloud'; readonly value: 'whatsapp_cloud' },
+            ];
+          };
           readonly ConversationState: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -2800,6 +3145,15 @@ type ContractBase = Omit<
               { readonly name: 'SmallTalk'; readonly value: 'small_talk' },
               { readonly name: 'OffTopic'; readonly value: 'off_topic' },
               { readonly name: 'HumanRequest'; readonly value: 'human_request' },
+            ];
+          };
+          readonly MessageDeliveryStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'Sent'; readonly value: 'sent' },
+              { readonly name: 'Delivered'; readonly value: 'delivered' },
+              { readonly name: 'Read'; readonly value: 'read' },
+              { readonly name: 'Failed'; readonly value: 'failed' },
             ];
           };
           readonly SourceKind: {
@@ -2919,6 +3273,23 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'agent_turns';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'channel_connections';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'channel_connections';
+            readonly field: 'updated_at';
             readonly namespace: 'public';
           };
         },

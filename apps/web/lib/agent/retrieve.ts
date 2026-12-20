@@ -2,7 +2,6 @@ import "server-only";
 import { searchChunks, type RetrievedChunk } from "@marshaldesk/db";
 import {
   EMBEDDING_DIMENSIONS,
-  embeddingQuery,
   FOLLOW_UP_MAX_WORDS,
   RETRIEVAL_CONTEXT_SIMILARITY,
   RETRIEVAL_MIN_SIMILARITY,
@@ -31,9 +30,15 @@ async function embedQueries(
 ): Promise<{ vectors: number[][]; tokens: number }> {
   const result = await embedMany({
     model: embeddingModel(),
-    values: queries.map(embeddingQuery),
+    values: [...queries],
     maxRetries: 1,
     abortSignal: AbortSignal.timeout(EMBEDDING_TIMEOUT_MS),
+    providerOptions: {
+      google: {
+        outputDimensionality: EMBEDDING_DIMENSIONS,
+        taskType: "RETRIEVAL_QUERY",
+      },
+    },
   });
   if (result.embeddings.length !== queries.length) {
     throw new Error(
@@ -50,7 +55,11 @@ async function embedQueries(
       );
     }
   }
-  return { vectors: result.embeddings, tokens: result.usage.tokens };
+  const tokens = result.usage.tokens;
+  return {
+    vectors: result.embeddings,
+    tokens: Number.isFinite(tokens) ? tokens : 0,
+  };
 }
 
 function bestScore(chunks: readonly RetrievedChunk[]): number {

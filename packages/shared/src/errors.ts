@@ -36,6 +36,12 @@ export const WidgetNotFoundError = error("NOT_FOUND", {
 export const NoConversationError = error("NOT_FOUND", {
   message: "There's no conversation to follow yet.",
 });
+export const WhatsAppNotConfiguredError = error("WHATSAPP_NOT_CONFIGURED", {
+  message: "WhatsApp isn't set up on this server yet.",
+});
+export const WhatsAppConnectionError = error("WHATSAPP_CONNECTION_FAILED", {
+  message: "Couldn't connect WhatsApp. Try again.",
+});
 
 export const signedInErrors = {
   [UnauthorizedError.code]: UnauthorizedError,
@@ -66,4 +72,10 @@ export const conversationErrors = {
 export const sourceErrors = {
   ...ownerErrors,
   [SourceNotFoundError.code]: SourceNotFoundError,
+};
+
+export const whatsappErrors = {
+  ...ownerErrors,
+  [WhatsAppNotConfiguredError.code]: WhatsAppNotConfiguredError,
+  [WhatsAppConnectionError.code]: WhatsAppConnectionError,
 };

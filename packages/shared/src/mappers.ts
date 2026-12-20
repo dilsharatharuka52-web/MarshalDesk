@@ -23,6 +23,8 @@ export type StoredConversation = {
 
 export type StoredVisitor = {
   id: string;
+  channel: Visitor["channel"];
+  externalId: string | null;
   /** Raw jsonb. */
   details: unknown;
   visitCount: number;
@@ -68,6 +70,8 @@ const storedDetailsSchema = z
 export function toVisitor(record: StoredVisitor): Visitor {
   return {
     id: record.id,
+    channel: record.channel,
+    externalId: record.externalId,
     details: {
       ...storedDetailsSchema.parse(record.details),
       visitCount: record.visitCount,

@@ -23,6 +23,7 @@ import {
   type ConversationState,
   type MemberAction,
 } from "@marshaldesk/shared";
+import { dispatchWhatsAppReply } from "@/lib/whatsapp/send";
 import { ownerProcedure } from "../procedures";
 import {
   toConversationDetail,
@@ -108,6 +109,25 @@ async function loadAndPublish(
   return detail;
 }
 
+/**
+ * Publishes a saved reply and delivers it on the conversation's channel. The
+ * state stays `human` until the owner explicitly hands the conversation back.
+ */
+async function finishReply(
+  workspaceId: string,
+  conversationId: string,
+  messageIds: readonly string[],
+  stateChanged: boolean,
+): Promise<ConversationDetail> {
+  const detail = await loadAndPublish(workspaceId, conversationId, {
+    messageIds,
+    stateChanged,
+  });
+  // Only the owner's own messages go out; system events are filtered inside.
+  await dispatchWhatsAppReply(workspaceId, conversationId, messageIds);
+  return detail;
+}
+
 /** The guard and target of a member action whose target doesn't depend on the current state. */
 function transitionFor(action: Exclude<MemberAction, "reply">): {
   fromStates: ConversationState[];
@@ -175,10 +195,12 @@ export const reply = ownerProcedure.inbox.reply.handler(
         },
       );
       if (takenOver.ok) {
-        return loadAndPublish(context.workspaceId, input.id, {
-          messageIds: takenOver.messageIds,
-          stateChanged: true,
-        });
+        return finishReply(
+          context.workspaceId,
+          input.id,
+          takenOver.messageIds,
+          true,
+        );
       }
       if (takenOver.state === null || !nextState(takenOver.state, "reply")) {
         throw failure(takenOver);
@@ -190,10 +212,12 @@ export const reply = ownerProcedure.inbox.reply.handler(
         { fromStates: ["human"], toState: "human", messages: [member] },
       );
       if (appended.ok) {
-        return loadAndPublish(context.workspaceId, input.id, {
-          messageIds: appended.messageIds,
-          stateChanged: false,
-        });
+        return finishReply(
+          context.workspaceId,
+          input.id,
+          appended.messageIds,
+          false,
+        );
       }
       if (appended.state === null || !nextState(appended.state, "reply")) {
         throw failure(appended);

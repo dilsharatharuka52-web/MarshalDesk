@@ -1,5 +1,6 @@
 import { and } from "@prisma/orm-postgres/orm-client";
 import { Temporal } from "temporal-polyfill";
+import type { ChannelValue } from "./channels";
 import { getDb, type Db } from "./client";
 import { isUniqueViolation } from "./errors";
 import { toVisitorRecord, visitorFields, type VisitorRecord } from "./visitors";
@@ -13,6 +14,8 @@ export type HandoffReasonValue =
 export type MessageAuthorValue = "visitor" | "agent" | "member" | "system";
 export type MessageClassificationValue =
   "support_question" | "small_talk" | "off_topic" | "human_request";
+export type MessageDeliveryStatusValue =
+  "sent" | "delivered" | "read" | "failed";
 
 export type SystemEventValue =
   | { kind: "greeting"; body: string }
@@ -78,7 +81,8 @@ export type ConversationDetailRecord = ConversationSummaryRecord & {
 };
 
 export type MessageDraft =
-  | { author: "visitor"; body: string }
+  /** `externalId` is the channel provider's id, so webhook retries dedupe. */
+  | { author: "visitor"; body: string; externalId?: string }
   | { author: "member"; body: string; memberId: string }
   /** `id` lets the streamed reply and the saved message share one id. */
   | { author: "agent"; body: string; id?: string }
@@ -201,6 +205,7 @@ async function insertMessages(
           author: "visitor",
           body: draft.body,
           createdAt,
+          ...(draft.externalId ? { externalId: draft.externalId } : {}),
         });
         break;
       case "member":
@@ -299,6 +304,73 @@ export async function hasVisitorConversation(
     .where({ id: conversationId, workspaceId, visitorId })
     .first();
   return row !== null;
+}
+
+export type ConversationChannelTarget = {
+  channel: ChannelValue;
+  /** The visitor's WhatsApp id (phone number); null on other channels. */
+  externalId: string | null;
+};
+
+/** Where to deliver an outbound reply: the conversation's channel and recipient id. */
+export async function getConversationChannelTarget(
+  workspaceId: string,
+  conversationId: string,
+): Promise<ConversationChannelTarget | null> {
+  const db = getDb();
+  const conversation = await db.orm.public.Conversation.select("visitorId")
+    .where({ id: conversationId, workspaceId })
+    .first();
+  if (!conversation) return null;
+  const visitor = await db.orm.public.Visitor.select("channel", "externalId")
+    .where({ id: conversation.visitorId, workspaceId })
+    .first();
+  if (!visitor) return null;
+  return { channel: visitor.channel, externalId: visitor.externalId };
+}
+
+/** Records the provider's id for a message once it has been delivered. */
+export async function setMessageExternalId(
+  workspaceId: string,
+  messageId: string,
+  externalId: string,
+): Promise<void> {
+  await getDb()
+    .orm.public.Message.select("id")
+    .where({ id: messageId, workspaceId })
+    .update({ externalId });
+}
+
+/** Applies a delivery receipt to the outbound message that has this provider id. */
+export async function setMessageDeliveryStatus(
+  workspaceId: string,
+  externalId: string,
+  status: MessageDeliveryStatusValue,
+): Promise<void> {
+  await getDb()
+    .orm.public.Message.select("id")
+    .where({ workspaceId, externalId })
+    .update({ deliveryStatus: status });
+}
+
+/** Whether a message with this provider id was already saved, so webhooks dedupe. */
+export async function hasMessageWithExternalId(
+  workspaceId: string,
+  externalId: string,
+): Promise<boolean> {
+  const row = await getDb()
+    .orm.public.Message.select("id")
+    .where({ workspaceId, externalId })
+    .first();
+  return row !== null;
+}
+
+// Prisma suffixes index names with a hash that changes with the index.
+const EXTERNAL_MESSAGE_INDEX = { prefix: "messages_external_id" };
+
+/** Whether an insert lost a race because this provider message id was already saved. */
+export function isDuplicateMessageError(error: unknown): boolean {
+  return isUniqueViolation(error, EXTERNAL_MESSAGE_INDEX);
 }
 
 /** The latest `limit` messages across all of a visitor's conversations, oldest first. */
@@ -454,6 +526,7 @@ async function createConversation(
   input: {
     state: ConversationStateValue;
     handoffReason: HandoffReasonValue | null;
+    channel?: ChannelValue;
     messages: readonly MessageDraft[];
   },
 ): Promise<{ conversationId: string; messageIds: string[] }> {
@@ -464,6 +537,7 @@ async function createConversation(
       visitorId,
       state: input.state,
       handoffReason: input.handoffReason,
+      channel: input.channel ?? "widget",
       createdAt: at,
       lastMessageAt: lastDraftAt(input.messages, at),
       updatedAt: lastDraftAt(input.messages, at),
@@ -504,6 +578,8 @@ export type NewConversation = {
   state: ConversationStateValue;
   handoffReason: HandoffReasonValue | null;
   greeting: string;
+  /** The channel the visitor reached the workspace on. Defaults to the widget. */
+  channel?: ChannelValue;
 };
 
 export type VisitorWrite = {
@@ -523,10 +599,19 @@ export type VisitorWrite = {
 export async function addVisitorMessage(
   workspaceId: string,
   visitorId: string,
-  input: { body: string; newConversation: NewConversation },
+  input: {
+    body: string;
+    /** The channel provider's message id, used to dedupe webhook retries. */
+    externalId?: string;
+    newConversation: NewConversation;
+  },
 ): Promise<VisitorWrite> {
-  const message: MessageDraft = { author: "visitor", body: input.body };
-  const { state, handoffReason, greeting } = input.newConversation;
+  const message: MessageDraft = {
+    author: "visitor",
+    body: input.body,
+    ...(input.externalId ? { externalId: input.externalId } : {}),
+  };
+  const { state, handoffReason, greeting, channel } = input.newConversation;
   return withOpenConversation<VisitorWrite>(
     async () => {
       const appended = await appendToOpenConversation(workspaceId, visitorId, [
@@ -554,6 +639,7 @@ export async function addVisitorMessage(
       const created = await createConversation(workspaceId, visitorId, {
         state,
         handoffReason,
+        ...(channel ? { channel } : {}),
         messages,
       });
       return {
